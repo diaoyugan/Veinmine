@@ -5,13 +5,15 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.InputWithModifiers;
+import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import top.diaoyugan.enchanted_ui.api.client.gui.UIBottomBar;
 import top.diaoyugan.enchanted_ui.api.client.gui.UIConfigScreenPreset;
+import top.diaoyugan.enchanted_ui.api.client.gui.UIDynamicButton;
 import top.diaoyugan.enchanted_ui.api.client.gui.UIForm;
 import top.diaoyugan.enchanted_ui.api.client.gui.UIFormSpec;
 import top.diaoyugan.enchanted_ui.api.client.gui.UILocalization;
@@ -291,20 +293,44 @@ public class ConfigScreen extends UISidebarConfigScreen {
                     value -> draft.bridgeOneBlockGap = value
             ).tooltip(Component.translatable("vm.config.bridge_one_block_gap.tooltip")));
 
-            var modeButton = CycleButton.<ServerRuleMode>builder(
-                    mode -> Component.translatable(
-                            "vm.config.server_rule_mode." + mode.name().toLowerCase(Locale.ROOT)),
-                    draft.serverRuleMode
-            ).withValues(ServerRuleMode.values()).create(
+            var modeButton = new UIDynamicButton(
                     form.layout().x(), form.layout().y(), form.contentWidth(), 20,
-                    Component.translatable("vm.config.server_rule_mode"),
-                    (button, mode) -> draft.serverRuleMode = mode
-            );
+                    this::serverRuleModeLabel, () -> cycleServerRuleMode(1)
+            ) {
+                @Override
+                public void onPress(InputWithModifiers input) {
+                    if (input.hasShiftDown()) {
+                        cycleServerRuleMode(-1);
+                    } else {
+                        super.onPress(input);
+                    }
+                }
+
+                @Override
+                public boolean mouseScrolled(double mouseX, double mouseY, double horizontal, double vertical) {
+                    if (!isActive() || vertical == 0) return false;
+                    cycleServerRuleMode(vertical > 0 ? -1 : 1);
+                    return true;
+                }
+            };
             form.widget(modeButton, 20)
                     .tooltip(Component.translatable("vm.config.server_rule_mode.tooltip"))
                     .disabledTooltip(Component.translatable("vm.config.server_rule_mode.disabled"))
                     .activeIf(this::canEditServerRuleMode);
         };
+    }
+
+    private Component serverRuleModeLabel() {
+        String mode = draft.serverRuleMode.name().toLowerCase(Locale.ROOT);
+        return CommonComponents.optionNameValue(
+                Component.translatable("vm.config.server_rule_mode"),
+                Component.translatable("vm.config.server_rule_mode." + mode)
+        );
+    }
+
+    private void cycleServerRuleMode(int direction) {
+        ServerRuleMode[] modes = ServerRuleMode.values();
+        draft.serverRuleMode = modes[Math.floorMod(draft.serverRuleMode.ordinal() + direction, modes.length)];
     }
 
     private boolean canEditServerRuleMode() {

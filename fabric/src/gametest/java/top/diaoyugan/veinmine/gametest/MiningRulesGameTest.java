@@ -9,7 +9,6 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.InputType;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.screens.ConnectScreen;
 import net.minecraft.client.gui.screens.DisconnectedScreen;
 import net.minecraft.client.gui.screens.TitleScreen;
@@ -19,6 +18,7 @@ import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.multiplayer.resolver.ServerAddress;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -30,6 +30,7 @@ import net.minecraft.world.item.component.Tool;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import top.diaoyugan.enchanted_ui.api.client.gui.UIDynamicButton;
 import top.diaoyugan.veinmine.client.configScreen.ConfigScreen;
 import top.diaoyugan.veinmine.config.Config;
 import top.diaoyugan.veinmine.config.ConfigItems.ServerRuleMode;
@@ -45,6 +46,7 @@ import java.net.ServerSocket;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
+import java.util.Locale;
 import java.util.Properties;
 import java.util.Set;
 import java.util.function.BooleanSupplier;
@@ -339,14 +341,16 @@ public final class MiningRulesGameTest implements FabricClientGameTest {
         context.runOnClient(client -> {
             var screen = (ConfigScreen) client.gui.screen();
             var button = serverRulesButton(client);
-            check(button.active && button.getValue() == startingMode, "host can change the current server mode");
+            check(button.active && button.getMessage().equals(serverRuleModeLabel(startingMode)),
+                    "host can change the current server mode");
             client.setLastInputType(InputType.MOUSE);
             var click = new MouseButtonEvent(button.getX() + button.getWidth() / 2.0,
                     button.getY() + button.getHeight() / 2.0, new MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT, 0));
             check(screen.mouseClicked(click, false), "server mode button accepts the click");
             screen.mouseReleased(click);
-            check(button.getValue() == expectedMode && screen.hasUnsavedChanges(), "mode changes in the draft");
+            check(screen.hasUnsavedChanges(), "mode changes in the draft");
         });
+        context.waitFor(client -> serverRulesButton(client).getMessage().equals(serverRuleModeLabel(expectedMode)));
         check(readConfig().get("serverRuleMode").getAsString().equals(startingMode.name()),
                 "editing the draft does not change the config file");
         context.clickScreenButton("vm.config.save_and_exit");
@@ -360,13 +364,21 @@ public final class MiningRulesGameTest implements FabricClientGameTest {
         context.waitTick();
     }
 
-    private static CycleButton<?> serverRulesButton(Minecraft client) {
+    private static UIDynamicButton serverRulesButton(Minecraft client) {
+        String label = Component.translatable("vm.config.server_rule_mode").getString();
         for (var child : client.gui.screen().children()) {
-            if (child instanceof CycleButton<?> button && button.getValue() instanceof ServerRuleMode) {
+            if (child instanceof UIDynamicButton button && button.getMessage().getString().startsWith(label)) {
                 return button;
             }
         }
         throw new AssertionError("Server rule mode button was not found in Advanced Options");
+    }
+
+    private static Component serverRuleModeLabel(ServerRuleMode mode) {
+        return CommonComponents.optionNameValue(
+                Component.translatable("vm.config.server_rule_mode"),
+                Component.translatable("vm.config.server_rule_mode." + mode.name().toLowerCase(Locale.ROOT))
+        );
     }
 
     static void await(ClientGameTestContext context, String description, BooleanSupplier condition) {

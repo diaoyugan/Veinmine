@@ -1,7 +1,6 @@
 package top.diaoyugan.veinmine.client.configScreen;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
@@ -13,6 +12,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import top.diaoyugan.enchanted_ui.api.client.gui.UIDynamicButton;
 import top.diaoyugan.enchanted_ui.api.client.gui.UIVirtualList;
 import top.diaoyugan.enchanted_ui.api.client.gui.layout.UIBounds;
 import top.diaoyugan.enchanted_ui.api.client.gui.theme.UITheme;
@@ -45,7 +45,7 @@ final class RegistryPickerScreen extends Screen {
     private String query = "";
     private String manualId = "";
     private EditBox idInput;
-    private Button addIdButton;
+    private UIDynamicButton addIdButton;
 
     RegistryPickerScreen(Screen parent, Component title, Kind kind, boolean canBrowse,
                          List<String> selected, Consumer<Set<String>> onDone) {
@@ -142,25 +142,29 @@ final class RegistryPickerScreen extends Screen {
             list.query(normalizedQuery());
         });
         if (canBrowse) {
-            addRenderableWidget(Button.builder(filterLabel(), button -> {
-                selectedOnly = !selectedOnly;
-                button.setMessage(filterLabel());
-                refreshEntries();
-                list.query(normalizedQuery());
-            }).bounds(left + contentWidth - filterWidth, 28, filterWidth, 20).build());
+            addRenderableWidget(new UIDynamicButton(
+                    left + contentWidth - filterWidth, 28, filterWidth, 20, this::filterLabel, () -> {
+                        selectedOnly = !selectedOnly;
+                        refreshEntries();
+                        list.query(normalizedQuery());
+                    }
+            ));
         }
 
         int addWidth = Math.min(80, contentWidth / 3);
         idInput = input(left, 52, contentWidth - addWidth - 4, "vm.config.picker.id", manualId);
-        addIdButton = addRenderableWidget(Button.builder(Component.translatable("vm.config.picker.add_id"), button -> {
-            Identifier id = parseManualId();
-            if (id == null || !selected.add(id.toString())) return;
-            findEntry(id.toString());
-            refreshEntries();
-            search.setValue("");
-            list.scrollToKey(id.toString());
-            idInput.setValue("");
-        }).bounds(left + contentWidth - addWidth, 52, addWidth, 20).build());
+        Component addIdLabel = Component.translatable("vm.config.picker.add_id");
+        addIdButton = addRenderableWidget(new UIDynamicButton(
+                left + contentWidth - addWidth, 52, addWidth, 20, () -> addIdLabel, () -> {
+                    Identifier id = parseManualId();
+                    if (id == null || !selected.add(id.toString())) return;
+                    findEntry(id.toString());
+                    refreshEntries();
+                    search.setValue("");
+                    list.scrollToKey(id.toString());
+                    idInput.setValue("");
+                }
+        ));
         idInput.setResponder(value -> {
             manualId = value;
             updateAddButton();
@@ -169,12 +173,16 @@ final class RegistryPickerScreen extends Screen {
         addRenderableWidget(list);
 
         int buttonWidth = Math.min(120, (contentWidth - 8) / 2);
-        addRenderableWidget(Button.builder(CommonComponents.GUI_CANCEL, button -> onClose())
-                .bounds(width / 2 - buttonWidth - 4, height - 28, buttonWidth, 20).build());
-        addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> {
-            onDone.accept(selected);
-            onClose();
-        }).bounds(width / 2 + 4, height - 28, buttonWidth, 20).build());
+        addRenderableWidget(new UIDynamicButton(
+                width / 2 - buttonWidth - 4, height - 28, buttonWidth, 20,
+                () -> CommonComponents.GUI_CANCEL, this::onClose
+        ));
+        addRenderableWidget(new UIDynamicButton(
+                width / 2 + 4, height - 28, buttonWidth, 20, () -> CommonComponents.GUI_DONE, () -> {
+                    onDone.accept(selected);
+                    onClose();
+                }
+        ));
     }
 
     private EditBox input(int x, int y, int width, String hintKey, String value) {
