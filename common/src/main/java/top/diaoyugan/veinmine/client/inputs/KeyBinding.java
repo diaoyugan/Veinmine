@@ -6,12 +6,7 @@ import net.minecraft.resources.Identifier;
 import top.diaoyugan.veinmine.Constants;
 
 public class KeyBinding {
-    public static final KeyMapping.Category VM_CATEGORY =
-            KeyMapping.Category.register(
-                    Identifier.fromNamespaceAndPath(
-                            Constants.ID,"bindings"
-                    )
-            );
+    public static final Identifier VM_CATEGORY_ID = Identifier.fromNamespaceAndPath(Constants.ID, "bindings");
     public static KeyMapping ACTIVATION_KEY;
 
 

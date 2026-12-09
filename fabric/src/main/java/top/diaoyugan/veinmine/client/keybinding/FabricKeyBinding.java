@@ -20,7 +20,7 @@ public class FabricKeyBinding {
                 new KeyMapping(
                 "key.vm.switch",
                 key.getValue(),
-                KeyBinding.VM_CATEGORY
+                KeyMapping.Category.register(KeyBinding.VM_CATEGORY_ID)
         ));
 
 

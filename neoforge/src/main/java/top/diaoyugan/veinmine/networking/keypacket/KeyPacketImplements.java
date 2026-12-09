@@ -5,7 +5,6 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import top.diaoyugan.veinmine.Constants;
-import top.diaoyugan.veinmine.client.hotkey.ActivationKeyState;
 
 
 @EventBusSubscriber(modid = Constants.ID)
@@ -13,11 +12,7 @@ public final class KeyPacketImplements {
     @SubscribeEvent()
     public static void register(RegisterPayloadHandlersEvent event) {
         var registrar = event.registrar("1.0");
-        registrar.playToClient(
-                KeyResponsePacket.ID,
-                KeyResponsePacket.CODEC,
-                (msg, ctx) -> ActivationKeyState.updateFromServer(msg.state())
-        );
+        registrar.playToClient(KeyResponsePacket.ID, KeyResponsePacket.CODEC);
         registrar.playToServer(
                 KeyPressPacket.ID,
                 KeyPressPacket.CODEC,

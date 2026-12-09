@@ -28,7 +28,7 @@ public final class RenderProfiles {
         private static final LineRenderProfile PROFILE = createProfile();
 
         private static LineRenderProfile createProfile() {
-            // Fabric submits these lines after OIT, in a pass without a depth attachment.
+            // These lines render after OIT, in a pass without a depth attachment.
             RenderPipeline pipeline = RenderPipeline.builder(RenderPipelines.GLOBALS_SNIPPET)
                     .withLocation(Identifier.fromNamespaceAndPath(Constants.ID, "pipeline/lines_no_depth"))
                     .withBindGroupLayout(BindGroupLayouts.PROJECTION)

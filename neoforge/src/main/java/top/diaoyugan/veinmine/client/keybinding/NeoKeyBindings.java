@@ -14,11 +14,13 @@ public final class NeoKeyBindings {
     @SubscribeEvent
     public static void registerKeys(RegisterKeyMappingsEvent event) {
         int keyCode = KeyBinding.defaultActivationKey();
+        KeyMapping.Category category = new KeyMapping.Category(KeyBinding.VM_CATEGORY_ID);
+        event.registerCategory(category);
 
         KeyBinding.ACTIVATION_KEY = new KeyMapping(
                 "key.vm.switch",
                 keyCode,
-                KeyBinding.VM_CATEGORY
+                category
         );
 
         event.register(KeyBinding.ACTIVATION_KEY);

@@ -19,15 +19,18 @@ With vein mining enabled, breaking one block can also collect nearby blocks that
 * Distinguish deepslate ores and normal ores.
 * Optional one-block gap bridging.
 
-### Tool Protection
+### Tool Protection and Block Blacklist
 
-* Choose which tools to protect and how much durability they should keep. If the chain would leave less than that, you only break the first block.
-* Search for tools and blocks to add to your lists, or enter their IDs directly.
+* Choose which tools to protect and how much durability they should keep. If vein mining would leave the tool below that minimum, you only break the first block.
+* Add blocks to the **Chain Ignore List** to skip chain search. Starting from a listed block uses range search if enabled. With range search off, you only break the first block.
 
-### Multiplayer
+Before 1.5.0, multiplayer servers applied their own tool protection settings and block blacklist to all players.
 
-* On servers that support syncing, players can choose which tools to protect and which blocks to skip in chain search.
-* Server owners can use players' settings, add their own rules, or apply the same rules to everyone.
+### Advanced Controls (1.5.0+)
+
+* Search and select tools in **Tools & Protection** and blocks in **General**, or enter their IDs directly.
+* Players can configure their own protected tools, minimum durability, and block blacklist. On servers that support syncing, these settings are sent when you join and when you save changes.
+* Server owners can use players' settings, combine them with server rules, or apply server settings to everyone. When rules are combined, both ignore lists apply and each protected tool uses the higher minimum durability if both sides set one.
 
 ### Highlighting
 
@@ -40,7 +43,7 @@ Press `V + M` to open the settings with the default keybind.
 ### Manual Configuration
 
 * Edit `config/veinmine.json` in the relevant game or server directory.
-* LAN hosts can change **Server Rules** under **Advanced**. On a dedicated server, edit `serverRuleMode` in `config/veinmine.json` and run `/veinmine reload`.
+* Starting with 1.5.0, LAN hosts can change **Server Rules** under **Advanced**. On a dedicated server, edit `serverRuleMode` in `config/veinmine.json` and run `/veinmine reload`.
 * See the [Configuration Guide](config_docs/config_en_us.md) for instructions and default values.
 
 ### Automated Tests

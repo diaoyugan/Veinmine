@@ -5,7 +5,6 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import top.diaoyugan.veinmine.Constants;
-import top.diaoyugan.veinmine.client.highlight.ClientHighlightLogic;
 import top.diaoyugan.veinmine.networking.highlightingpacket.BlockHighlightRequest;
 import top.diaoyugan.veinmine.networking.highlightingpacket.BlockHighlightResponse;
 
@@ -25,11 +24,7 @@ public final class NeoForgeMiningNetworking {
                         (ServerPlayer) context.player(), payload, context::reply)
         );
 
-        registrar.playToClient(
-                BlockHighlightResponse.ID,
-                BlockHighlightResponse.CODEC,
-                (payload, context) -> ClientHighlightLogic.onHighlightResponse(payload.positions())
-        );
+        registrar.playToClient(BlockHighlightResponse.ID, BlockHighlightResponse.CODEC);
 
         registrar.optional().playToServer(
                 MiningPreferencesPacket.ID,
