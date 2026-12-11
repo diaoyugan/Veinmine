@@ -53,16 +53,6 @@ Vein Mine 是一个轻量、快速跟进新版本的 Minecraft 模组，可帮�
 * 自 1.5.0 起，局域网房主可在「高级选项」中切换「多人规则」。专用服务器可修改 `config/veinmine.json` 中的 `serverRuleMode`，再用 `/veinmine reload` 加载。
 * 具体用法和各项默认值见[配置文档](config_docs/config_zh_cn.md)。
 
-### 自动测试
-
-在仓库根目录运行下面的命令，可以测试单人、局域网和专用服务器。把参数里的路径换成已有的 `eula.txt`，文件内须有 `eula=true`。示例中的路径相对于测试模块目录。
-
-```
-.\gradlew.bat --configure-on-demand :fabric:check :fabric:runClientGameTest '-PveinmineTestEulaFile=runs/server/eula.txt'
-```
-
-测试用离线账号在本机联机，访客有单独的配置目录。测试世界和日志在 `fabric/build/run/clientGameTest`。
-
 ## 控制
 
 * `~`（默认）：切换 Vein Mine 开关

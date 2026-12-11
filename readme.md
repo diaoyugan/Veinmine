@@ -46,16 +46,6 @@ Press `V + M` to open the settings with the default keybind.
 * Starting with 1.5.0, LAN hosts can change **Server Rules** under **Advanced**. On a dedicated server, edit `serverRuleMode` in `config/veinmine.json` and run `/veinmine reload`.
 * See the [Configuration Guide](config_docs/config_en_us.md) for instructions and default values.
 
-### Automated Tests
-
-Run the command below from the repository root to test singleplayer, LAN, and dedicated-server play. Pass the path to an existing `eula.txt` with `eula=true`. The example path is relative to the test module.
-
-```
-.\gradlew.bat --configure-on-demand :fabric:check :fabric:runClientGameTest '-PveinmineTestEulaFile=runs/server/eula.txt'
-```
-
-The tests connect on the same machine with offline profiles and a separate settings folder for each guest. Find the test worlds and logs under `fabric/build/run/clientGameTest`.
-
 ## Controls
 
 * ~ (default): Toggle Vein Mine
